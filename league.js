@@ -78,6 +78,21 @@ const League = (() => {
       Math.max(x, y) === target && x !== y;
   }
 
+  function scoreGames(games, target) {
+    if (!Array.isArray(games) || games.length > 2 * target - 1) return null;
+    const wins = [0, 0];
+    for (const game of games) {
+      if (wins.includes(target) || !Array.isArray(game) || game.length !== 2 ||
+          !game.every(point => Number.isSafeInteger(point) && point >= 0)) return null;
+      const [a, b] = game;
+      const high = Math.max(a, b);
+      const low = Math.min(a, b);
+      if (high !== Math.max(11, low + 2)) return null;
+      wins[a > b ? 0 : 1]++;
+    }
+    return wins.includes(target) ? wins : null;
+  }
+
   function valid(state) {
     if (!state || state.version !== 1 || typeof state.title !== "string" || !state.title.trim() ||
         !["swiss", "roundRobin"].includes(state.mode) || ![1, 2, 3].includes(state.target) ||
@@ -99,6 +114,10 @@ const League = (() => {
         if (!m || !Number.isInteger(m.a) || !Number.isInteger(m.b)) return false;
         if (m.score === null ? i < state.current : i > state.current || !Array.isArray(m.score) ||
             m.score.length !== 2 || !validScore(...m.score, state.target)) return false;
+        if (m.games !== undefined) {
+          const result = scoreGames(m.games, state.target);
+          if (!m.score || !result || result.some((wins, side) => wins !== m.score[side])) return false;
+        }
         ids.push(m.a, m.b);
       }
       if (expected && (expected[i].bye !== round.bye || round.matches.some((m, j) =>
@@ -107,6 +126,6 @@ const League = (() => {
     });
   }
 
-  return {standings, roundRobin, swiss, validScore, valid};
+  return {standings, roundRobin, swiss, validScore, scoreGames, valid};
 })();
 if (typeof module !== "undefined") module.exports = League;

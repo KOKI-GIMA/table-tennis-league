@@ -27,9 +27,8 @@ button{border:1px solid transparent;border-radius:8px;background:#08614f;color:w
 button:disabled{opacity:.55;cursor:default}
 .secondary{color:#183a54;background:#edf3f8;border-color:#c8d6e3}
 :focus-visible{outline:3px solid #386ec7;outline-offset:2px}
-.match{display:grid;grid-template-columns:minmax(65px,.45fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #e0e8ef;padding:8px 0}
+.match{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 185px),1fr));gap:12px;align-items:start;border-bottom:1px solid #e0e8ef;padding:8px 0}
 .match label{margin:0;overflow-wrap:anywhere}
-.match input{max-width:78px}
 .match p{grid-column:1/-1;margin:0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;margin-top:10px;text-align:left;white-space:nowrap}
@@ -40,4 +39,9 @@ summary{cursor:pointer;font-weight:700}
 footer{margin-bottom:22px}
 .import{max-width:320px}
 [hidden]{display:none!important}
-@media(max-width:550px){.wrap{padding-inline:14px}.match{grid-template-columns:1fr 1fr}.match>strong{grid-column:1/-1}.match button{grid-column:1/-1;justify-self:start}}
+@media(max-width:550px){.wrap{padding-inline:14px}}
+
+.match > strong,.match > .score-mode {grid-column:1/-1}
+.match > button {grid-column:1/-1;justify-self:start}
+.game-score {min-width:0;margin:0;padding:8px 10px;border:1px solid #d6e0e9;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.game-score legend {padding-inline:4px;font-weight:650}
