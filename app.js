@@ -229,7 +229,7 @@ byId("score-settings").addEventListener("submit", event => {
 for (let count = 1; count <= 10; count++) {
   const option = element("option", `${count}回`);
   option.value = String(count);
-  option.defaultSelected = count === 3;
+  option.defaultSelected = count === 5;
   form.elements.rounds.append(option);
 }
 
