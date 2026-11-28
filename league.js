@@ -102,6 +102,9 @@ const League = (() => {
         !Number.isInteger(state.current) || !Number.isInteger(state.total) || state.total < 1 ||
         state.total > 64 || state.current < 0 || state.current >= state.schedule.length ||
         state.schedule.length > state.total) return false;
+    if (state.scoreMode !== undefined && !["points", "total"].includes(state.scoreMode)) return false;
+    if (state.finished !== undefined && typeof state.finished !== "boolean") return false;
+    if (state.finished && (state.current !== state.total - 1 || !state.scoreMode)) return false;
     const count = state.names.length;
     if (state.mode === "swiss" && state.schedule.length !== state.current + 1) return false;
     const expected = state.mode === "roundRobin" ? roundRobin(count) : null;
@@ -112,7 +115,7 @@ const League = (() => {
       const ids = round.bye === null ? [] : [round.bye];
       for (const m of round.matches) {
         if (!m || !Number.isInteger(m.a) || !Number.isInteger(m.b)) return false;
-        if (m.score === null ? i < state.current : i > state.current || !Array.isArray(m.score) ||
+        if (m.score === null ? (i < state.current || state.finished) : i > state.current || !Array.isArray(m.score) ||
             m.score.length !== 2 || !validScore(...m.score, state.target)) return false;
         if (m.games !== undefined) {
           const result = scoreGames(m.games, state.target);

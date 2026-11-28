@@ -84,57 +84,29 @@ function matchForm(match, index, roundIndex = state.current, onSaved) {
   };
   showSaved(match.score);
   entry.append(heading);
-  const mode = element("select");
-  const modeLabel = element("label", "入力方法");
-  const totals = element("fieldset");
-  totals.className = "game-score";
-  totals.append(element("legend", "試合のゲーム数"));
-  const totalFields = players.map((name, side) => scoreField(name, match.score?.[side]));
-  totals.append(...totalFields.map(field => field.label));
-  if (!match.games && !historical) {
-    const pointOption = element("option", "各ゲームの点数");
-    pointOption.value = "points";
-    const totalOption = element("option", "試合のゲーム数のみ");
-    totalOption.value = "total";
-    mode.append(pointOption, totalOption);
-    mode.value = "points";
-    modeLabel.className = "score-mode";
-    modeLabel.append(mode);
-    entry.append(modeLabel);
-  }
-  const gameFields = Array.from({length: 2 * state.target - 1}, (_, i) => {
+  const totalsOnly = state.scoreMode === "total";
+  const rowCount = totalsOnly ? 1 : 2 * state.target - 1;
+  const fields = Array.from({length: rowCount}, (_, i) => {
     const row = element("fieldset");
     row.className = "game-score";
-    row.append(element("legend", `第 ${i + 1} ゲーム`));
-    const fields = players.map((name, side) => scoreField(name, match.games?.[i]?.[side]));
-    row.append(...fields.map(field => field.label));
+    row.append(element("legend", totalsOnly ? "試合のゲーム数" : `第 ${i + 1} ゲーム`));
+    const values = totalsOnly ? match.score : match.games?.[i];
+    const inputs = players.map((name, side) => scoreField(name, values?.[side]));
+    row.append(...inputs.map(field => field.label));
     entry.append(row);
-    return fields.map(field => field.input);
+    return inputs.map(field => field.input);
   });
   if (historical) entry.append(element("p", "保存済みのゲーム数と一致する点数を入力してください。"));
-  entry.append(totals, button, feedback);
-  function showMode() {
-    const points = mode.value !== "total";
-    totals.hidden = totals.disabled = points;
-    for (const row of entry.querySelectorAll(".game-score")) {
-      if (row !== totals) row.hidden = row.disabled = !points;
-    }
-  }
-  showMode();
-  mode.addEventListener("change", showMode);
+  entry.append(button, feedback);
   entry.addEventListener("input", event => {
     if (event.target instanceof HTMLInputElement) entry.dataset.unsaved = "true";
   });
   entry.addEventListener("submit", event => {
     event.preventDefault();
-    const games = gameFields.map(fields => fields.map(input => input.valueAsNumber));
-    while (games.length && gameFields[games.length - 1].every(input => input.value === "")) games.pop();
-    const totalsOnly = mode.value === "total";
-    const values = totalFields.map(field => field.input.valueAsNumber);
-    const score = totalsOnly
-      ? (League.validScore(...values, state.target) ? values : null)
-      : League.scoreGames(games, state.target);
-    if (!score) {
+    const games = fields.map(row => row.map(input => input.valueAsNumber));
+    while (!totalsOnly && games.length && fields[games.length - 1].every(input => input.value === "")) games.pop();
+    const score = totalsOnly ? games[0] : League.scoreGames(games, state.target);
+    if (!score || !League.validScore(...score, state.target)) {
       feedback.textContent = totalsOnly ? `勝者は ${state.target} ゲーム、敗者は ${state.target - 1} ゲーム以下を入力してください。` : "第1ゲームから順に両選手の点数を入力してください。11点先取で、10対10以降は2点差で終了します。試合終了後の行は空欄にしてください。";
       return;
     }
@@ -144,12 +116,11 @@ function matchForm(match, index, roundIndex = state.current, onSaved) {
       feedback.textContent = `入力した点数のゲーム数は ${score.join(" – ")} です。保存済みの ${updated.score.join(" – ")} と一致させてください。`;
       return;
     }
-    updated.score = score;
     if (!totalsOnly) updated.games = games;
+    else if (updated.games && score.some((wins, side) => wins !== updated.score[side])) delete updated.games;
+    updated.score = score;
     if (save(next, false)) {
       delete entry.dataset.unsaved;
-      if (!totalsOnly) modeLabel.remove();
-      else totalFields.forEach((field, side) => { field.input.value = score[side]; });
       button.textContent = "修正を保存";
       showSaved(score);
       if (onSaved) onSaved(games);
@@ -167,14 +138,20 @@ function renderMatches() {
   if (round.bye !== null) section.append(element("p",
     `${state.mode === "swiss" ? "不戦勝" : "休み"}　${state.names[round.bye]}`));
   for (const [index, match] of round.matches.entries()) section.append(matchForm(match, index));
-  const nextButton = element("button", "次のラウンドを作成");
+  const last = state.current === state.total - 1;
+  const nextButton = element("button", last ? "大会を終了する" : "次のラウンドを作成");
   nextButton.id = "next-round";
   nextButton.style.marginTop = "16px";
   nextButton.addEventListener("click", () => {
     const next = structuredClone(state);
-    if (!next.schedule[next.current].matches.every(m => m.score) || next.current + 1 >= next.total) return;
-    if (section.querySelector("[data-unsaved]")) {
-      message("変更したスコアを保存してから次のラウンドに進んでください。");
+    if (!next.schedule[next.current].matches.every(m => m.score)) return;
+    if (document.querySelector("#board [data-unsaved]")) {
+      message("入力・変更したスコアを保存してから進んでください。");
+      return;
+    }
+    if (last) {
+      next.finished = true;
+      if (save(next)) byId("standings").scrollIntoView({block:"start"});
       return;
     }
     if (next.mode === "swiss") next.schedule.push(League.swiss(next));
@@ -189,13 +166,11 @@ function updateRoundStatus() {
   const round = state.schedule[state.current];
   const recorded = round.matches.filter(m => m.score).length;
   const complete = recorded === round.matches.length;
-  const last = state.current === state.total - 1;
-  byId("progress").textContent = complete && last ? "大会終了" :
+  byId("progress").textContent = state.finished ? "大会終了" :
     `第 ${state.current + 1} / ${state.total} ラウンド・${recorded} / ${round.matches.length} 試合記録済み`;
   const next = byId("next-round");
-  next.hidden = last;
-  next.disabled = !complete;
-  renderStandings(complete && last);
+  if (next) next.disabled = !complete;
+  renderStandings(Boolean(state.finished));
 }
 
 function formatGames(games) {
@@ -204,16 +179,16 @@ function formatGames(games) {
 
 function renderHistory() {
   const section = byId("history");
-  section.hidden = state.schedule.length === 1;
+  section.hidden = state.schedule.length === 1 && !state.finished;
   section.replaceChildren(element("h2", "対戦表・対戦記録"));
   for (const [index, round] of state.schedule.entries()) {
-    if (index === state.current) continue;
+    if (index === state.current && !state.finished) continue;
     const details = element("details");
     const table = makeTable(["対戦順", "選手", "ゲーム数", "選手", "各ゲームの点数"],
       round.matches.map(({a, b, score, games}, i) => [i + 1, state.names[a],
         score?.join(" – ") ?? "未対戦", state.names[b], formatGames(games)]));
-    details.append(element("summary", `第 ${index + 1} ラウンド（${index < state.current ? "終了" : "予定"}）`), table);
-    if (index < state.current) {
+    details.append(element("summary", `第 ${index + 1} ラウンド（${index <= state.current ? "終了" : "予定"}）`), table);
+    if (index < state.current && !state.finished && state.scoreMode === "points") {
       const rows = table.querySelector("tbody").rows;
       for (const [matchIndex, match] of round.matches.entries()) {
         const editor = element("details");
@@ -235,9 +210,21 @@ function render() {
   byId("board").hidden = !state;
   if (!state) return;
   byId("title").textContent = state.title;
-  renderMatches();
+  byId("score-settings").hidden = Boolean(state.scoreMode || state.finished);
+  byId("matches").hidden = Boolean(!state.scoreMode || state.finished);
+  if (!byId("matches").hidden) renderMatches();
+  else {
+    byId("matches").replaceChildren();
+    updateRoundStatus();
+  }
   renderHistory();
 }
+
+byId("score-settings").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!state || state.scoreMode || state.finished) return;
+  save({...state, scoreMode: event.currentTarget.elements.scoreMode.value});
+});
 
 form.elements.mode.addEventListener("change", () => {
   const swiss = form.elements.mode.value === "swiss";
@@ -247,7 +234,7 @@ form.elements.mode.addEventListener("change", () => {
 
 form.addEventListener("submit", event => {
   event.preventDefault();
-  const {title, names, mode, target, rounds} = form.elements;
+  const {title, names, mode, target, rounds, scoreMode} = form.elements;
   const roster = names.value.split(/\r?\n/).map(n => n.trim()).filter(Boolean);
   if (!title.value.trim() || roster.length < 2 || roster.length > 64 || roster.some(n => n.length > 80)) {
     message("大会名と、80文字以内の選手名を2〜64人分入力してください。");
@@ -258,7 +245,7 @@ form.addEventListener("submit", event => {
     return;
   }
   const next = {version: 1, title: title.value.trim(), names: roster, mode: mode.value,
-    target: Number(target.value), current: 0, total: Number(rounds.value), schedule: []};
+    scoreMode: scoreMode.value, target: Number(target.value), current: 0, total: Number(rounds.value), schedule: []};
   if (next.mode === "swiss") next.schedule.push(League.swiss(next));
   else {
     next.schedule = League.roundRobin(roster.length);

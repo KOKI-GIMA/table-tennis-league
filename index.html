@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="卓球大会の対戦順と試合結果を管理し、順位を自動集計します。">
 <title>卓球リーグ</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="league.js?v=3" defer></script>
-<script src="app.js?v=3" defer></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="league.js?v=4" defer></script>
+<script src="app.js?v=4" defer></script>
 <header><div class="wrap"><p class="brand">卓球リーグ</p><h1>大会運営ボード</h1><p>対戦表の作成から、最終順位の集計まで。</p></div></header>
 <main class="wrap">
 <p id="notice" role="status"></p>
@@ -19,12 +19,17 @@
 <label>大会方式<select name="mode"><option value="swiss">スイス式（戦績で次の相手を決定）</option><option value="roundRobin">総当たり（全員と1回ずつ対戦）</option></select></label>
 <label id="round-field">ラウンド数<input name="rounds" type="number" min="1" max="64" value="3" required></label>
 <label>試合形式<select name="target"><option value="2">3ゲームマッチ</option><option value="3">5ゲームマッチ</option><option value="1">1ゲームマッチ</option></select></label>
+<label>スコアの入力方法<select name="scoreMode"><option value="points">各ゲームの点数</option><option value="total">ゲーム数のみ</option></select></label>
 </div>
 <button>対戦表を作成</button>
 </form>
 </section>
 <div id="board" hidden>
 <div class="board-heading"><div><h2 id="title"></h2><p id="progress"></p></div><div class="actions"><button id="export" class="secondary">記録を書き出す</button><button id="reset" class="secondary">大会を作り直す</button></div></div>
+<form class="card" id="score-settings" hidden>
+<label>この大会のスコアの入力方法<select name="scoreMode"><option value="points">各ゲームの点数</option><option value="total">ゲーム数のみ</option></select></label>
+<button>大会全体に適用</button>
+</form>
 <section class="card" id="matches"></section>
 <section class="card" id="standings"></section>
 <section class="card" id="history" hidden></section>
