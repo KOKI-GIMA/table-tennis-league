@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = "table-tennis-league-";
-const cacheName = prefix + "mobile-v3";
+const cacheName = prefix + "mobile-v4";
 const appPage = new URL("index.html", self.registration.scope).href;
 const files = [
   appPage, "style.css?v=5", "league.js?v=4", "app.js?v=9", "install.js",
