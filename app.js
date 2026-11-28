@@ -226,6 +226,13 @@ byId("score-settings").addEventListener("submit", event => {
   save({...state, scoreMode: event.currentTarget.elements.scoreMode.value});
 });
 
+for (let count = 1; count <= 64; count++) {
+  const option = element("option", `${count}回`);
+  option.value = String(count);
+  option.defaultSelected = count === 3;
+  form.elements.rounds.append(option);
+}
+
 form.elements.mode.addEventListener("change", () => {
   const swiss = form.elements.mode.value === "swiss";
   byId("round-field").hidden = !swiss;
