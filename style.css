@@ -45,3 +45,13 @@ footer{margin-bottom:22px}
 .match > button {grid-column:1/-1;justify-self:start}
 .game-score {min-width:0;margin:0;padding:8px 10px;border:1px solid #d6e0e9;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .game-score legend {padding-inline:4px;font-weight:650}
+
+@media (max-width: 550px) {
+  .wrap {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  header {padding-top: calc(30px + env(safe-area-inset-top))}
+  footer {padding-bottom: env(safe-area-inset-bottom)}
+  button, select, input {min-height: 44px}
+}

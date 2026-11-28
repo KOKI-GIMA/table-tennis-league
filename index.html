@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="卓球大会の対戦順と試合結果を管理し、順位を自動集計します。">
 <title>卓球リーグ</title>
-<link rel="stylesheet" href="style.css?v=4">
+<meta name="theme-color" content="#112a43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="league.js?v=4" defer></script>
 <script src="app.js?v=7" defer></script>
+<script src="install.js" defer></script>
 <header><div class="wrap"><p class="brand">卓球リーグ</p><h1>大会運営ボード</h1><p>対戦表の作成から、最終順位の集計まで。</p></div></header>
 <main class="wrap">
 <p id="notice" role="status"></p>
@@ -34,6 +38,10 @@
 <section class="card" id="standings"></section>
 <section class="card" id="history" hidden></section>
 </div>
-<footer><p>記録はこのブラウザに保存されます。書き出したファイルを別の端末でも読み込めます。</p><label class="import">記録を読み込む<input id="import" type="file" accept=".json,application/json"></label></footer>
+<footer>
+<details id="install-help">
+<summary>スマホのホーム画面に追加</summary>
+<p>Android（Chrome）はメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。iPhone（Safari）は共有メニューから「ホーム画面に追加」を選びます。</p>
+</details><p>記録はこのブラウザに保存されます。書き出したファイルを別の端末でも読み込めます。</p><label class="import">記録を読み込む<input id="import" type="file" accept=".json,application/json"></label></footer>
 </main>
 </html>
