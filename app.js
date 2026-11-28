@@ -20,7 +20,7 @@ function save(next, redraw = true) {
     if (next) localStorage.setItem(key, JSON.stringify(next));
     else localStorage.removeItem(key);
   } catch {
-    message("ブラウザに保存できませんでした。記録を書き出して保管してください。");
+    message("ブラウザに保存できませんでした。");
     return false;
   }
   state = next;
@@ -263,29 +263,6 @@ form.addEventListener("submit", event => {
 
 byId("reset").addEventListener("click", () => {
   if (confirm("このブラウザの大会記録を削除して、新しい大会を作りますか？")) save(null);
-});
-
-byId("export").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type:"application/json"}));
-  const link = element("a");
-  link.href = url;
-  link.download = "table-tennis-league.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-
-byId("import").addEventListener("change", async event => {
-  const [file] = event.target.files;
-  event.target.value = "";
-  if (!file) return;
-  try {
-    if (file.size > 1_000_000) throw new Error("File too large");
-    const loaded = JSON.parse(await file.text());
-    if (!League.valid(loaded)) throw new Error("Invalid record");
-    if (!state || confirm("現在の大会記録を読み込んだ記録で置き換えますか？")) save(loaded);
-  } catch {
-    message("記録を読み込めませんでした。このツールから書き出したJSONファイルを選んでください。");
-  }
 });
 
 try {

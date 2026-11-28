@@ -37,7 +37,6 @@ thead{background:#edf3f8}
 details{padding:10px 0;border-bottom:1px solid #e0e8ef}
 summary{cursor:pointer;font-weight:700}
 footer{margin-bottom:22px}
-.import{max-width:320px}
 [hidden]{display:none!important}
 @media(max-width:550px){.wrap{padding-inline:14px}}
 

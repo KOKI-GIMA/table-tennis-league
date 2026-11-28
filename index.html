@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#112a43">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="league.js?v=4" defer></script>
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 <script src="install.js" defer></script>
 <header><div class="wrap"><p class="brand">卓球リーグ</p><h1>大会運営ボード</h1><p>対戦表の作成から、最終順位の集計まで。</p></div></header>
 <main class="wrap">
@@ -29,7 +29,7 @@
 </form>
 </section>
 <div id="board" hidden>
-<div class="board-heading"><div><h2 id="title"></h2><p id="progress"></p></div><div class="actions"><button id="export" class="secondary">記録を書き出す</button><button id="reset" class="secondary">大会を作り直す</button></div></div>
+<div class="board-heading"><div><h2 id="title"></h2><p id="progress"></p></div><div class="actions"><button id="reset" class="secondary">大会を作り直す</button></div></div>
 <form class="card" id="score-settings" hidden>
 <label>この大会のスコアの入力方法<select name="scoreMode"><option value="points">各ゲームの点数</option><option value="total">ゲーム数のみ</option></select></label>
 <button>大会全体に適用</button>
@@ -42,6 +42,6 @@
 <details id="install-help">
 <summary>スマホのホーム画面に追加</summary>
 <p>Android（Chrome）はメニューから「アプリをインストール」または「ホーム画面に追加」を選びます。iPhone（Safari）は共有メニューから「ホーム画面に追加」を選びます。</p>
-</details><p>記録はこのブラウザに保存されます。書き出したファイルを別の端末でも読み込めます。</p><label class="import">記録を読み込む<input id="import" type="file" accept=".json,application/json"></label></footer>
+</details><p>記録はこのブラウザに保存されます。</p></footer>
 </main>
 </html>
