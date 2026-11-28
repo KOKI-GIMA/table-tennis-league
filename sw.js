@@ -1,10 +1,10 @@
 "use strict";
 
 const prefix = "table-tennis-league-";
-const cacheName = prefix + "mobile-v1";
+const cacheName = prefix + "mobile-v2";
 const appPage = new URL("index.html", self.registration.scope).href;
 const files = [
-  appPage, "style.css?v=5", "league.js?v=4", "app.js?v=7", "install.js",
+  appPage, "style.css?v=5", "league.js?v=4", "app.js?v=8", "install.js",
   "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"
 ].map(path => new URL(path, self.registration.scope).href);
 

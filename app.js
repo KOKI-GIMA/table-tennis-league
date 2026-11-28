@@ -133,13 +133,13 @@ function matchForm(match, index, roundIndex = state.current, onSaved) {
 function renderMatches() {
   const round = state.schedule[state.current];
   const section = byId("matches");
-  section.replaceChildren(element("h2", `第 ${state.current + 1} ラウンド`),
+  section.replaceChildren(element("h2", `第 ${state.current + 1} 回の試合`),
     element("p", `上から対戦順に表示しています。各試合は ${state.target} ゲーム先取です。`));
   if (round.bye !== null) section.append(element("p",
     `${state.mode === "swiss" ? "不戦勝" : "休み"}　${state.names[round.bye]}`));
   for (const [index, match] of round.matches.entries()) section.append(matchForm(match, index));
   const last = state.current === state.total - 1;
-  const nextButton = element("button", last ? "大会を終了する" : "次のラウンドを作成");
+  const nextButton = element("button", last ? "大会を終了する" : "次の試合を作成");
   nextButton.id = "next-round";
   nextButton.style.marginTop = "16px";
   nextButton.addEventListener("click", () => {
@@ -167,7 +167,7 @@ function updateRoundStatus() {
   const recorded = round.matches.filter(m => m.score).length;
   const complete = recorded === round.matches.length;
   byId("progress").textContent = state.finished ? "大会終了" :
-    `第 ${state.current + 1} / ${state.total} ラウンド・${recorded} / ${round.matches.length} 試合記録済み`;
+    `全 ${state.total} 回中、第 ${state.current + 1} 回の試合・${recorded} / ${round.matches.length} 試合記録済み`;
   const next = byId("next-round");
   if (next) next.disabled = !complete;
   renderStandings(Boolean(state.finished));
@@ -187,7 +187,7 @@ function renderHistory() {
     const table = makeTable(["対戦順", "選手", "ゲーム数", "選手", "各ゲームの点数"],
       round.matches.map(({a, b, score, games}, i) => [i + 1, state.names[a],
         score?.join(" – ") ?? "未対戦", state.names[b], formatGames(games)]));
-    details.append(element("summary", `第 ${index + 1} ラウンド（${index <= state.current ? "終了" : "予定"}）`), table);
+    details.append(element("summary", `第 ${index + 1} 回の試合（${index <= state.current ? "終了" : "予定"}）`), table);
     if (index < state.current && !state.finished && state.scoreMode === "points") {
       const rows = table.querySelector("tbody").rows;
       for (const [matchIndex, match] of round.matches.entries()) {
