@@ -49,14 +49,14 @@ function makeTable(headers, rows) {
 }
 
 function renderStandings(finished) {
-  const rows = League.standings(state).map(r => [r.rank, r.name, r.wins, r.losses, r.byes,
-    r.won, r.lost, r.won - r.lost, r.wins + (state.mode === "swiss" ? r.byes : 0)]);
+  const rows = League.standings(state).map(r => [r.name, r.wins, r.losses, r.byes,
+    r.won, r.lost, r.won - r.lost, r.rank]);
   const rule = state.mode === "swiss"
     ? "順位は勝数＋不戦勝、ゲーム得失差、獲得ゲーム数の順で決定します。すべて同じ場合は同順位です。"
     : "順位は勝数、ゲーム得失差、獲得ゲーム数の順で決定します。すべて同じ場合は同順位です。";
   byId("standings").replaceChildren(element("h2", finished ? "最終順位" : "暫定順位"),
-    element("p", rule), makeTable(["順位", "選手", "勝", "敗",
-      state.mode === "swiss" ? "不戦勝" : "休み", "獲得ゲーム", "失ゲーム", "得失差", "順位点"], rows));
+    element("p", rule), makeTable(["選手", "勝", "敗",
+      state.mode === "swiss" ? "不戦勝" : "休み", "獲得ゲーム", "失ゲーム", "得失差", "順位"], rows));
 }
 
 function scoreField(name, value) {
