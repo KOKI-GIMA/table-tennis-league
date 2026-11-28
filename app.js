@@ -226,7 +226,7 @@ byId("score-settings").addEventListener("submit", event => {
   save({...state, scoreMode: event.currentTarget.elements.scoreMode.value});
 });
 
-for (let count = 1; count <= 64; count++) {
+for (let count = 1; count <= 10; count++) {
   const option = element("option", `${count}回`);
   option.value = String(count);
   option.defaultSelected = count === 3;
